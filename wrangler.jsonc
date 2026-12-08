@@ -1,0 +1,44 @@
+{
+  // Cloudflare Worker that serves the website and its API.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "council-handyman",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+
+  // Static pages in /public. The Worker runs first for the API and the private admin area.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+  },
+
+  // Database for quote requests and job sheets. Replace database_id after running
+  // `npx wrangler d1 create council-handyman` (see README).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "council-handyman",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Photo storage.
+  "r2_buckets": [
+    { "binding": "PHOTOS", "bucket_name": "council-handyman-photos" }
+  ],
+
+  // Notification emails (Cloudflare Email Service). Uncomment once email is set up (README step 6).
+  // "send_email": [
+  //   { "name": "EMAIL" }
+  // ],
+
+  // Settings such as email addresses and Access IDs are set in the Cloudflare dashboard
+  // (Worker > Settings > Variables and Secrets), not here, so they stay out of GitHub.
+  // keep_vars stops a deploy from wiping them. See README for the list.
+  "keep_vars": true,
+  "vars": {
+    "SITE_URL": "https://handyman.minisonmars.co.uk"
+  }
+}

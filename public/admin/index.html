@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Jobs | Council Handyman admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <div class="admin-bar">Private admin area</div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/admin/">
+        <img class="brand-mark" src="/img/logo.svg" alt="">
+        <span class="brand-name">Council <span>Handyman</span></span>
+      </a>
+      <nav class="nav" aria-label="Admin">
+        <a href="/admin/" aria-current="page">Jobs</a>
+        <a href="/" target="_blank">View site</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="toolbar"><h1>Quote requests and jobs</h1></div>
+    <div class="filters" id="filters"></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Received</th><th>Reference</th><th>Council</th><th>Job</th><th>Urgency</th><th>Status</th></tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="6">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/js/admin-common.js"></script>
+  <script>
+    (function () {
+      const rowsEl = document.getElementById('rows');
+      const filtersEl = document.getElementById('filters');
+      let current = '';
+
+      async function load() {
+        rowsEl.innerHTML = '<tr><td colspan="6">Loading...</td></tr>';
+        const data = await CHAdmin.api('/api/admin/requests' + (current ? '?status=' + encodeURIComponent(current) : ''));
+        renderFilters(data.statuses);
+        if (!data.requests.length) {
+          rowsEl.innerHTML = '<tr><td colspan="6">No requests yet.</td></tr>';
+          return;
+        }
+        rowsEl.innerHTML = '';
+        for (const r of data.requests) {
+          const tr = document.createElement('tr');
+          tr.className = 'clickable';
+          tr.onclick = () => { location.href = '/admin/job?id=' + r.id; };
+          tr.innerHTML =
+            '<td>' + CHAdmin.formatDate(r.created_at) + '</td>' +
+            '<td>' + CHAdmin.esc(r.reference) + '</td>' +
+            '<td>' + CHAdmin.esc(r.council) + '<br><span class="hint">' + CHAdmin.esc(r.contact_name) + '</span></td>' +
+            '<td><a href="/admin/job?id=' + r.id + '">' + CHAdmin.esc(r.title) + '</a><br><span class="hint">' + CHAdmin.esc(r.category) + '</span></td>' +
+            '<td' + (r.urgency.startsWith('Urgent') ? ' class="urgent"' : '') + '>' + CHAdmin.esc(r.urgency.split(' (')[0]) + '</td>' +
+            '<td><span class="status-pill" data-status="' + CHAdmin.esc(r.status) + '">' + CHAdmin.esc(r.status) + '</span></td>';
+          rowsEl.append(tr);
+        }
+      }
+
+      function renderFilters(statuses) {
+        filtersEl.innerHTML = '';
+        ['', ...statuses].forEach((s) => {
+          const b = document.createElement('button');
+          b.textContent = s || 'All';
+          if (s === current) b.className = 'active';
+          b.onclick = () => { current = s; load(); };
+          filtersEl.append(b);
+        });
+      }
+
+      load().catch((e) => { rowsEl.innerHTML = '<tr><td colspan="6">' + CHAdmin.esc(e.message) + '</td></tr>'; });
+    })();
+  </script>
+</body>
+</html>
