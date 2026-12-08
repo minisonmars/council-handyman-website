@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Job sheet | Council Handyman</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { --green: #1f4d3a; --gold: #c9a227; --ink: #1d2320; --muted: #5b6560; --line: #d9d4c5; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); margin: 0; background: #eee; font-size: 14px; line-height: 1.5; }
+    .page { background: #fff; max-width: 210mm; margin: 20px auto; padding: 18mm 16mm; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--gold); padding-bottom: 12px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 52px; height: 52px; }
+    .brand-name { font-family: Georgia, serif; font-size: 24px; color: var(--green); }
+    .brand-name span { color: var(--gold); }
+    .doc-title { text-align: right; }
+    .doc-title h1 { font-family: Georgia, serif; margin: 0; font-size: 22px; color: var(--green); }
+    .doc-title p { margin: 2px 0 0; color: var(--muted); }
+    h2 { font-family: Georgia, serif; color: var(--green); font-size: 16px; border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 22px 0 10px; }
+    dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 14px; margin: 0; }
+    dt { font-weight: 600; color: var(--muted); }
+    dd { margin: 0; white-space: pre-wrap; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+    .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .photos figure { margin: 0; break-inside: avoid; }
+    .photos img { width: 100%; height: 130px; object-fit: cover; border: 1px solid var(--line); border-radius: 4px; }
+    .photos figcaption { font-size: 12px; color: var(--muted); }
+    .map-img { width: 100%; max-height: 220px; object-fit: cover; border: 1px solid var(--line); border-radius: 4px; }
+    footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
+    .toolbar { max-width: 210mm; margin: 20px auto 0; display: flex; gap: 10px; justify-content: flex-end; }
+    .toolbar button, .toolbar a { background: var(--green); color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font: inherit; cursor: pointer; text-decoration: none; }
+    .toolbar .hint { color: var(--muted); align-self: center; margin-right: auto; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+      @page { size: A4; margin: 14mm; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="hint">Choose "Save as PDF" in the print dialog to create a PDF to email.</span>
+    <a id="back" href="/admin/">Back to job</a>
+    <button type="button" onclick="window.print()">Print or save as PDF</button>
+  </div>
+  <div class="page" id="page"><p>Loading...</p></div>
+
+  <script src="/js/admin-common.js"></script>
+  <script>
+    (async function () {
+      const esc = CHAdmin.esc;
+      const id = CHAdmin.param('id');
+      const page = document.getElementById('page');
+      document.getElementById('back').href = '/admin/job?id=' + id;
+      try {
+        const { request: r, photos } = await CHAdmin.api('/api/admin/requests/' + id);
+        document.title = 'Job sheet ' + r.reference + ' | Council Handyman';
+
+        const dl = (rows) => '<dl>' + rows.filter((x) => x[1]).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
+        const photoBlock = (kind, title) => {
+          const list = photos.filter((p) => p.kind === kind);
+          if (!list.length) return '';
+          return '<h2>' + title + '</h2><div class="photos">' + list.map((p) =>
+            '<figure><img src="/api/admin/photos/' + p.id + '" alt="">' + (p.caption ? '<figcaption>' + esc(p.caption) + '</figcaption>' : '') + '</figure>'
+          ).join('') + '</div>';
+        };
+
+        page.innerHTML =
+          '<header>' +
+            '<div class="brand"><img src="/img/logo.svg" alt=""><div class="brand-name">Council <span>Handyman</span></div></div>' +
+            '<div class="doc-title"><h1>Job sheet</h1><p>' + esc(r.reference) + '</p></div>' +
+          '</header>' +
+          '<div class="two-col">' +
+            '<div><h2>Customer</h2>' + dl([
+              ['Council', r.council],
+              ['Contact', r.contact_name + (r.contact_role ? ' (' + r.contact_role + ')' : '')],
+              ['Email', r.email],
+              ['Phone', r.phone],
+              ['Your reference', r.po_number],
+            ]) + '</div>' +
+            '<div><h2>Job</h2>' + dl([
+              ['Requested', CHAdmin.formatDate(r.created_at)],
+              ['Date of work', r.work_date ? CHAdmin.formatDate(r.work_date) : ''],
+              ['Type of work', r.category],
+              ['Time on site', r.time_spent],
+              ['Status', r.status],
+            ]) + '</div>' +
+          '</div>' +
+          '<h2>Request</h2>' + dl([
+            ['Summary', r.title],
+            ['Details', r.description],
+            ['Location', r.location_text],
+            ['Map reference', r.lat != null ? r.lat.toFixed(5) + ', ' + r.lng.toFixed(5) : ''],
+          ]) +
+          photoBlock('request', 'Photos supplied with the request') +
+          '<h2>Work carried out</h2>' + dl([
+            ['Work', r.work_done || 'Not yet recorded'],
+            ['Materials', r.materials],
+            ['Comments', r.notes_for_customer],
+          ]) +
+          photoBlock('before', 'Before') +
+          photoBlock('after', 'After') +
+          '<footer><span>Council Handyman</span><span>Job sheet ' + esc(r.reference) + ' · produced ' + CHAdmin.formatDate(new Date().toISOString()) + '</span></footer>';
+      } catch (e) {
+        page.innerHTML = '<p>' + esc(e.message) + '</p>';
+      }
+    })();
+  </script>
+</body>
+</html>

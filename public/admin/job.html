@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Job | Council Handyman admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <div class="admin-bar">Private admin area</div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/admin/">
+        <img class="brand-mark" src="/img/logo.svg" alt="">
+        <span class="brand-name">Council <span>Handyman</span></span>
+      </a>
+      <nav class="nav" aria-label="Admin">
+        <a href="/admin/">Jobs</a>
+        <a href="/" target="_blank">View site</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <p>Loading...</p>
+  </main>
+
+  <template id="job-template">
+    <div class="toolbar">
+      <div>
+        <p class="hint" style="margin:0" data-f="reference"></p>
+        <h1 data-f="title"></h1>
+      </div>
+      <div class="actions" style="margin:0">
+        <a class="btn dark" data-link="jobsheet" target="_blank">Job sheet (print or save PDF)</a>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>Status</legend>
+      <div class="field" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <select id="status" style="max-width:240px"></select>
+        <span class="saved-note" id="status-saved">Saved</span>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Request from the council</legend>
+      <dl class="details" id="request-details"></dl>
+      <div id="job-map"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Photos from the council</legend>
+      <div class="photo-grid" data-kind="request"></div>
+      <p class="hint" data-empty="request">None supplied.</p>
+    </fieldset>
+
+    <form id="job-form">
+      <fieldset>
+        <legend>Job sheet</legend>
+        <div class="grid-2">
+          <div class="field">
+            <label for="work_date">Date of work</label>
+            <input type="date" id="work_date" name="work_date">
+          </div>
+          <div class="field">
+            <label for="time_spent">Time on site</label>
+            <input type="text" id="time_spent" name="time_spent" placeholder="For example 3.5 hours">
+          </div>
+        </div>
+        <div class="field">
+          <label for="work_done">Work carried out</label>
+          <textarea id="work_done" name="work_done"></textarea>
+        </div>
+        <div class="field">
+          <label for="materials">Materials used</label>
+          <textarea id="materials" name="materials" style="min-height:80px"></textarea>
+        </div>
+        <div class="field">
+          <label for="notes_for_customer">Comments for the council <span class="hint">(shown on the job sheet, for example advice or follow-up work)</span></label>
+          <textarea id="notes_for_customer" name="notes_for_customer" style="min-height:80px"></textarea>
+        </div>
+        <div class="field">
+          <label for="internal_notes">Private notes <span class="hint">(never shown on the job sheet)</span></label>
+          <textarea id="internal_notes" name="internal_notes" style="min-height:80px"></textarea>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn dark" type="submit">Save job sheet</button>
+          <span class="saved-note" id="form-saved">Saved</span>
+        </div>
+      </fieldset>
+    </form>
+
+    <fieldset>
+      <legend>Before photos</legend>
+      <div class="photo-grid" data-kind="before"></div>
+      <p><label class="btn dark small" style="display:inline-block">Add before photos<input type="file" accept="image/*" multiple hidden data-upload="before"></label></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>After photos</legend>
+      <div class="photo-grid" data-kind="after"></div>
+      <p><label class="btn dark small" style="display:inline-block">Add after photos<input type="file" accept="image/*" multiple hidden data-upload="after"></label></p>
+    </fieldset>
+
+    <p style="margin-top:40px"><button class="btn small" type="button" id="delete-btn" style="background:#fff;border-color:#a3271f;color:#a3271f">Delete this request and its photos</button></p>
+  </template>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/admin-common.js"></script>
+  <script src="/js/photos.js"></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/admin-job.js"></script>
+</body>
+</html>

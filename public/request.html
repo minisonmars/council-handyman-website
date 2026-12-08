@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request a quote | Council Handyman</title>
+  <meta name="description" content="Request a quote from Council Handyman. Describe the job, drop a pin on the map and add photos.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/logo.svg" alt="">
+        <span class="brand-name">Council <span>Handyman</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/services">Services</a>
+        <a class="cta" href="/request" aria-current="page">Request a quote</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" style="max-width:820px">
+    <h1 style="margin-top:40px">Request a quote</h1>
+    <p class="lead">Tell us about the job and where it is. Photos help us price it accurately, often without a site visit. Fields marked <span class="required">*</span> are required.</p>
+
+    <form id="quote-form" novalidate>
+      <fieldset>
+        <legend>Your council</legend>
+        <div class="grid-2">
+          <div class="field">
+            <label for="council">Parish or town council <span class="required">*</span></label>
+            <input type="text" id="council" name="council" required autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="contact_name">Your name <span class="required">*</span></label>
+            <input type="text" id="contact_name" name="contact_name" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="contact_role">Your role <span class="hint">(for example Clerk or Councillor)</span></label>
+            <input type="text" id="contact_role" name="contact_role">
+          </div>
+          <div class="field">
+            <label for="email">Email <span class="required">*</span></label>
+            <input type="email" id="email" name="email" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>The job</legend>
+        <div class="grid-2">
+          <div class="field">
+            <label for="category">Type of work <span class="required">*</span></label>
+            <select id="category" name="category" required>
+              <option value="">Choose one</option>
+              <option>Bench installation or repair</option>
+              <option>Bin installation or repair</option>
+              <option>Noticeboard or sign</option>
+              <option>Bus shelter</option>
+              <option>Fence, gate or stile</option>
+              <option>Play area</option>
+              <option>Village hall or pavilion</option>
+              <option>Minor electrical replacement</option>
+              <option>Minor plumbing replacement</option>
+              <option>Cleaning or clearing</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="urgency">How urgent is it? <span class="required">*</span></label>
+            <select id="urgency" name="urgency" required>
+              <option value="">Choose one</option>
+              <option>Routine (within a month or two)</option>
+              <option>Soon (within two weeks)</option>
+              <option>Urgent (safety issue)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="title">Short summary <span class="required">*</span> <span class="hint">(for example "Replace broken bench slats on the green")</span></label>
+          <input type="text" id="title" name="title" required maxlength="140">
+        </div>
+        <div class="field">
+          <label for="description">Describe the work <span class="required">*</span> <span class="hint">Sizes, quantities, materials and anything you already have, such as a bench the council has bought.</span></label>
+          <textarea id="description" name="description" required maxlength="5000"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="meeting_date">Next council meeting <span class="hint">(if the quote needs approval)</span></label>
+            <input type="date" id="meeting_date" name="meeting_date">
+          </div>
+          <div class="field">
+            <label for="po_number">Purchase order or reference</label>
+            <input type="text" id="po_number" name="po_number" maxlength="60">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where is it?</legend>
+        <div class="field">
+          <label for="location_text">Location description <span class="required">*</span> <span class="hint">(for example "Recreation ground, by the north gate")</span></label>
+          <input type="text" id="location_text" name="location_text" required maxlength="300">
+        </div>
+        <label>Drop a pin on the map <span class="hint">Click or tap the exact spot. You can drag the pin to adjust it.</span></label>
+        <div class="map-tools">
+          <input type="text" id="postcode" placeholder="Jump to a postcode, such as CB23 6EA" aria-label="Postcode">
+          <button type="button" class="btn dark small" id="postcode-go">Go</button>
+          <button type="button" class="btn dark small" id="locate-me">Use my location</button>
+        </div>
+        <div id="map" aria-label="Map for choosing the job location"></div>
+        <p class="hint" id="pin-status">No pin placed yet.</p>
+        <input type="hidden" id="lat" name="lat">
+        <input type="hidden" id="lng" name="lng">
+        <div class="field">
+          <label for="access_notes">Access notes <span class="hint">(keys, gate codes, parking, times to avoid)</span></label>
+          <textarea id="access_notes" name="access_notes" maxlength="2000" style="min-height:80px"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Photos</legend>
+        <div class="field">
+          <label for="photos">Add photos of the job <span class="hint">Up to 8. They're resized before upload, so phone photos are fine.</span></label>
+          <input type="file" id="photos" accept="image/*" multiple>
+          <div class="photo-previews" id="photo-previews"></div>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label style="font-weight:400">
+          <input type="checkbox" id="consent" name="consent" required>
+          I agree that Council Handyman can store these details to respond to this request and carry out any work that follows. <span class="required">*</span>
+        </label>
+      </div>
+
+      <div id="turnstile-slot"></div>
+
+      <div class="form-message" id="form-message" role="status" aria-live="polite"></div>
+
+      <button type="submit" class="btn dark" id="submit-btn">Send quote request</button>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>&copy; <span id="year"></span> Council Handyman. Serving parish councils in South Cambridgeshire and surrounding areas.</div>
+      <div><a href="/services">Services</a></div>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/photos.js"></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/request.js"></script>
+</body>
+</html>
