@@ -3,9 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler d1 migrations apply council-handyman --remote && wrangler deploy",
-    "db:migrate:local": "wrangler d1 migrations apply council-handyman --local",
-    "db:migrate": "wrangler d1 migrations apply council-handyman --remote"
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4"
